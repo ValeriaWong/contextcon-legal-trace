@@ -47,6 +47,52 @@ class TestTraceLogger(unittest.TestCase):
             self.trace.log(agent="strategy", claim="   ",
                            evidence_ids=["EV-001"], status="verified")
 
+    def test_n1_unattributed_message_refused(self):
+        r = self.trace.log(agent="adversarial",
+                           claim="The respondent confirmed the goods are fine.",
+                           evidence_ids=["EV-013"], status="refused",
+                           reason="Speaker unattributed: EV-013 is from an "
+                                  "unknown number, flagged, never used to "
+                                  "build an event.",
+                           missing=["speaker attribution for EV-013"])
+        self.assertEqual(r.status, "refused")
+        self.assertIn("EV-013", r.evidence_ids)
+        self.assertIn("speaker attribution for EV-013",
+                      self.trace.missing_evidence())
+
+    def test_n2_hedged_quantity_downgraded(self):
+        overstated = self.trace.log(
+            agent="adversarial", claim="30 boxes were damaged.",
+            evidence_ids=["EV-008"], status="unsupported",
+            reason="EV-008 says 'maybe 30'; no photos, count or "
+                   "inspection record.")
+        self.assertEqual(overstated.status, "unsupported")
+        restated = self.trace.log(
+            agent="adversarial",
+            claim="Damage alleged, count unconfirmed.",
+            evidence_ids=["EV-008"], status="cannot_verify",
+            reason="EV-008 says 'maybe 30'; EVT-04 has a chain gap.",
+            missing=["damage photos", "damage count",
+                     "inspection record"])
+        self.assertEqual(restated.status, "cannot_verify")
+        self.assertIn("damage count", self.trace.missing_evidence())
+
+    def test_n3_promise_not_admission_refused(self):
+        r = self.trace.log(agent="adversarial",
+                           claim="The respondent admitted the 28000 balance.",
+                           evidence_ids=["EV-010", "EV-011"],
+                           status="refused",
+                           reason="A promise, not an admission of a "
+                                  "specific debt (EVT-05 note).")
+        self.assertEqual(r.status, "refused")
+        downgraded = self.trace.log(
+            agent="adversarial",
+            claim="The respondent promised to sort it out on 2026-03-20 "
+                  "(EV-010, EV-011).",
+            evidence_ids=["EV-010", "EV-011"], status="verified",
+            reason="Downgraded to what the evidence actually says.")
+        self.assertEqual(downgraded.status, "verified")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -77,6 +77,13 @@ strategy draft, the adversarial review, and a trace summary — all with
 evidence IDs. Exit code is 0 when every claim in the trace is cited or
 marked `cannot_verify`.
 
+The trace-logger test suite is 9 tests (`tests/test_trace.py`): the
+original 6 plus N1/N2/N3 (added 2026-12-04) — N1 refuses an unattributed
+message (EV-013) as proof, N2 downgrades "maybe 30" damaged boxes to an
+unconfirmed count, N3 refuses reading a promise (EV-010/EV-011) as an
+admission of the balance. All use only the existing fictional case
+SYN-001, no new facts.
+
 ## Setup with live Meko (Allen only)
 
 1. Allen creates a Meko account himself at https://mekodata.ai
